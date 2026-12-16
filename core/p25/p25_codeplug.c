@@ -270,5 +270,20 @@ bool p25_trunk_load(uint16_t number, const channel_t *ch, p25_trunk_cfg_t *out)
 	}
 	return true;
 }
+
+bool p25_trunk_follow_save(uint16_t number, const channel_t *ch, bool follow_all)
+{
+	codeplug_tag_t t;
+	uint8_t p[1 + CODEPLUG_TAG_HEAD_MAX];
+	if (ch->kind != CODEPLUG_KIND_P25_TRUNK || !codeplug_tag_read(number, &t) || t.kind != ch->kind) {
+		return false;
+	}
+	int len = codeplug_tag_params(number, ch, p, 1);
+	if (len < 0)
+		return false;
+	// The trunked channel's parameter block is one byte (P25_TCH_FOLLOW_ALL). The rest of the tag is kept.
+	p[0] = follow_all ? P25_TCH_FOLLOW_ALL : 0u;
+	return codeplug_tag_rewrite(number, ch->name, &t, p, 1);
+}
 #endif
 #endif

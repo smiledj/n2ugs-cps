@@ -61,6 +61,13 @@ WEAK bool ui_svc_write_channel_air_own(uint16_t number, const channel_t *ch, uin
 	return ui_svc_write_channel_air(number, ch, from, conv);
 }
 #endif
+#if CONFIG_P25_TRUNK
+WEAK bool ui_svc_write_channel_p25t_follow(uint16_t number, const channel_t *ch, uint16_t from, bool follow_all)
+{
+	(void)follow_all;
+	return ui_svc_write_channel(number, ch, from);
+}
+#endif
 #if CONFIG_CONTACT_EDIT
 WEAK bool ui_svc_write_contact(uint16_t index, const contact_t *c) { (void)index; (void)c; return false; }
 #endif

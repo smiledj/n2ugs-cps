@@ -976,6 +976,9 @@ static struct {
 	bool air_own;		// ... and the channel's talk target and talkaround are its own, not the radio's settings
 	ui_air_conv_t air;
 #endif
+#if CONFIG_P25_TRUNK
+	bool p25t_follow;	// write_channel_job: the channel's "follow every group" bit, written over its tag
+#endif
 #if CONFIG_P25 || CONFIG_NXDN || CONFIG_YSF
 	uint8_t air_quick_mask;
 	union {
@@ -1633,6 +1636,11 @@ static void write_channel_job(void *ctx)
 		ok = codeplug_set_channel(job.channel, &job.now) &&
 		     (job.now.kind == CODEPLUG_KIND_NONE || from == 0 || from == job.channel ||
 		      codeplug_tag_copy(from, job.channel, &job.now));
+#if CONFIG_P25_TRUNK
+	// A P25 trunked channel's "follow every group" bit: the record is written above; the tag's block follows
+	if (ok && job.now.kind == CODEPLUG_KIND_P25_TRUNK)
+		ok = p25_trunk_follow_save(job.channel, &job.now, job.p25t_follow);
+#endif
 	if (!ok) {
 		save_failed(TRN(STORE_ERR_CODEPLUG_WRITE, "Couldn't write the codeplug: not saved"));
 		return;
@@ -1678,6 +1686,23 @@ bool ui_svc_write_channel_air(uint16_t number, const channel_t *ch, uint16_t fro
 bool ui_svc_write_channel_air_own(uint16_t number, const channel_t *ch, uint16_t from, const ui_air_conv_t *conv)
 {
 	return write_channel_post(number, ch, from, conv, true);
+}
+#endif
+
+#if CONFIG_P25_TRUNK
+bool ui_svc_write_channel_p25t_follow(uint16_t number, const channel_t *ch, uint16_t from, bool follow_all)
+{
+	if (number == 0 || number > CODEPLUG_CHANNELS_MAX || job_busy())
+		return false;
+	radio_get_view(&ui_svc_view);
+	job.channel = number;
+	job.temp = !ui_svc_view.vfo && ui_svc_view.channel_number == number && ui_svc_view.temporary;
+	job.now = *ch;
+	job.id = from;
+	job.air_set = false;
+	job.air_own = false;
+	job.p25t_follow = follow_all;
+	return cp_post(write_channel_job);
 }
 #endif
 

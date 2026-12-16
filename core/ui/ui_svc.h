@@ -161,6 +161,11 @@ bool ui_svc_write_channel_air(uint16_t number, const channel_t *ch, uint16_t fro
 // target and talkaround are kept, not replaced by the radio's P25 or NXDN settings
 bool ui_svc_write_channel_air_own(uint16_t number, const channel_t *ch, uint16_t from, const ui_air_conv_t *conv);
 #endif
+#if CONFIG_P25_TRUNK
+// ui_svc_write_channel for a P25 trunked channel with its "follow every group" bit: the record and its tag are written
+// as usual, then follow_all goes into the tag's parameter block. false: a write is still going on, or no storage
+bool ui_svc_write_channel_p25t_follow(uint16_t number, const channel_t *ch, uint16_t from, bool follow_all);
+#endif
 #if CONFIG_CONTACT_EDIT
 // Store a contact (the contact editor, ui.md 2.4) at index 1..CODEPLUG_CONTACTS_MAX, as a storage job. false: a write
 // is still going on, or no codeplug storage in this build

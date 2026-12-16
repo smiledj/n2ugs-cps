@@ -393,6 +393,20 @@ static void test_trunk_load(void)
 	      cfg.iden[3].slots == 2);
 	CHECK(cfg.follow_all && cfg.talk_group == P25_CP_TG_DEFAULT && cfg.fallback == 20);
 
+	// The editor's "follow every group" write: flips only that bit in the tag's parameter block, the rest kept.
+	// The channel has no block here (NULL written above): follow_save writes one byte.
+	t = (codeplug_tag_t){ .kind = CODEPLUG_KIND_P25_TRUNK, .system = 2, .flags = 0 };
+	CHECK(codeplug_tag_write(21, "County TG", &t, NULL, 0));
+	CHECK(p25_trunk_load(21, &c, &cfg) && !cfg.follow_all);
+	CHECK(p25_trunk_follow_save(21, &c, true));
+	CHECK(p25_trunk_load(21, &c, &cfg) && cfg.follow_all && cfg.fallback == 20 && cfg.talk_group == P25_CP_TG_DEFAULT);
+	CHECK(p25_trunk_follow_save(21, &c, false));
+	CHECK(p25_trunk_load(21, &c, &cfg) && !cfg.follow_all);
+	// Not a P25 trunked channel: refused
+	c.kind = CODEPLUG_KIND_P25;
+	CHECK(!p25_trunk_follow_save(21, &c, true));
+	c.kind = CODEPLUG_KIND_P25_TRUNK;
+
 	// The channel's own "no fallback"; a fallback renamed under the system: none
 	t.flags = P25_TAG_NO_FALLBACK;
 	CHECK(codeplug_tag_write(21, "County TG", &t, NULL, 0));

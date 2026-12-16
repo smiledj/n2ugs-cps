@@ -2510,6 +2510,11 @@ msgid "Direct mode"
 msgstr "直通模式"
 
 #: core/ui/ui_menus.c
+msgctxt "CHAN_LABEL_FOLLOW_ALL"
+msgid "Follow All"
+msgstr ""
+
+#: core/ui/ui_menus.c
 msgctxt "CHAN_LABEL_TALK_PERMIT_BEEPS"
 msgid "Talk permit beeps"
 msgstr "通话许可音"

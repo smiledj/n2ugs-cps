@@ -137,6 +137,10 @@ typedef struct {
 // Channel number's set-up from its tag, its system and its record ch; false when it isn't a live P25 trunked channel
 // or its system is missing
 bool p25_trunk_load(uint16_t number, const channel_t *ch, p25_trunk_cfg_t *out);
+// Write follow_all into a live P25 trunked channel's tag parameter block (bit 0, P25_TCH_FOLLOW_ALL); the other bytes
+// of the block are kept as stored. The record is written first (as p25_conv_save). False when not a live P25 trunked
+// channel or the area can't be written
+bool p25_trunk_follow_save(uint16_t number, const channel_t *ch, bool follow_all);
 #endif
 
 #endif

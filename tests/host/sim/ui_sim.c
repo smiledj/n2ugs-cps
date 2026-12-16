@@ -851,6 +851,14 @@ bool ui_svc_write_channel_air_own(uint16_t number, const channel_t *ch, uint16_t
 }
 #endif
 
+#if CONFIG_P25_TRUNK
+bool ui_svc_write_channel_p25t_follow(uint16_t number, const channel_t *ch, uint16_t from, bool follow_all)
+{
+	(void)follow_all;
+	return ui_svc_write_channel(number, ch, from);
+}
+#endif
+
 // The block saved with channel number, NULL: none
 static const ui_air_conv_t *sim_air(uint16_t number)
 {
@@ -956,16 +964,23 @@ bool codeplug_tag_copy(uint16_t from, uint16_t to, const channel_t *ch)
 	return true;
 }
 
-#if CONFIG_DSTAR
-// The D-STAR channel editor reads back the block written through the simulated storage job.
+// Channel tags (codeplug_tag.c): no tag area here; a copy keeps its kind in sim_edits. The D-STAR and P25 trunked
+// channel editors read their block back through the simulated storage job (D-STAR packs a route; P25T has none).
 int codeplug_tag_params(uint16_t number, const channel_t *ch, uint8_t *buf, uint16_t cap)
 {
+#if CONFIG_DSTAR
 	const ui_air_conv_t *air = sim_air(number);
 	uint8_t packed[DSTAR_ROUTE_BYTES];
-	if (ch->kind != CODEPLUG_KIND_DSTAR || !air || !dstar_route_pack(&air->dstar, packed))
-		return -1;
-	memcpy(buf, packed, cap < sizeof packed ? cap : sizeof packed);
-	return sizeof packed;
+	if (ch->kind == CODEPLUG_KIND_DSTAR && air && dstar_route_pack(&air->dstar, packed)) {
+		memcpy(buf, packed, cap < sizeof packed ? cap : sizeof packed);
+		return sizeof packed;
+	}
+#endif
+	(void)number;
+	(void)ch;
+	(void)buf;
+	(void)cap;
+	return -1;
 }
 
 // Writes in this simulator go through ui_svc_write_channel_air, which keeps the decoded block.
@@ -978,7 +993,6 @@ bool codeplug_tag_rewrite(uint16_t number, const char *name, const codeplug_tag_
 {
 	return false;
 }
-#endif
 
 #if CONFIG_P25
 static bool p25_radio;		// below: the "p25" token
@@ -4147,6 +4161,9 @@ static bool run_token(char *t, char *err, size_t len)
 #endif
 #if CONFIG_DSTAR
 			strcmp(k, "dstar") == 0 ? CODEPLUG_KIND_DSTAR :
+#endif
+#if CONFIG_P25_TRUNK
+			strcmp(k, "p25t") == 0 ? CODEPLUG_KIND_P25_TRUNK :
 #endif
 			CODEPLUG_KIND_P25;
 		c.mode = RADIO_MODE_DMR;

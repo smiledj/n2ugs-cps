@@ -2563,7 +2563,7 @@ enum { CE_NAME, CE_NUMBER, CE_MODE, CE_CODE, CE_RATE, CE_DEST, CE_TRUNK, CE_URCA
        CE_RX, CE_TX, CE_POWER, CE_RX_ONLY, CE_BW, CE_RX_TONE, CE_TX_TONE, CE_VOX,
        CE_BURST,
        CE_ANI, CE_ANI_SEND, CE_ANI_ID, CE_ANI_DECODE,	// an FM channel's signaling ID (MDC-1200): its type, when it is sent, the ID, decode
-       CE_CC, CE_TS, CE_CONTACT, CE_LIST, CE_ID, CE_DMO, CE_BEEP, CE_ALIAS1, CE_ALIAS2, CE_TOT, CE_SCAN, CE_ECO,
+       CE_CC, CE_TS, CE_CONTACT, CE_LIST, CE_ID, CE_P25T_FOLLOW, CE_DMO, CE_BEEP, CE_ALIAS1, CE_ALIAS2, CE_TOT, CE_SCAN, CE_ECO,
        CE_DMR_PRIVACY, CE_DMR_KEY, CE_AES, CE_NXDN_SCRAMBLER,
        CE_ZONES, CE_GO, CE_SHARE, CE_SAVE, CE_SAVE_NEW, CE_COUNT, CE_NONE = 0xFF };
 
@@ -2577,6 +2577,9 @@ static ui_air_conv_t ced_air;		// the channel's air mode settings, read once on 
 #if CONFIG_CHANNEL_EDIT
 static ui_air_conv_t ced_air_orig;	// as stored
 #endif
+#endif
+#if CONFIG_P25_TRUNK
+static bool ced_p25t_follow_all, ced_p25t_follow_orig;
 #endif
 #if CONFIG_NXDN_SCRAMBLER
 static bool ced_scramble_keys;
@@ -2754,6 +2757,10 @@ static bool ced_changed(uint8_t r)
 	    (r == CE_AES && (ced_is_p25(&ced_ch) || ced_is_nxdn(&ced_ch))))
 		return ced_air_changed(r);
 #endif
+#if CONFIG_P25_TRUNK
+	if (r == CE_P25T_FOLLOW)
+		return ced_p25t_follow_all != ced_p25t_follow_orig;
+#endif
 	const uint8_t *a = (const uint8_t *)&ced_ch + ced_fields[r].off, *b = (const uint8_t *)&ced_orig + ced_fields[r].off;
 	// The Mode row shows the kind: a kind's channel made plain is a change also where the record's mode is the same
 	if (r == CE_MODE && (ced_ch.kind != ced_orig.kind || ced_ch.system != ced_orig.system))
@@ -2833,6 +2840,15 @@ static void ced_air_read(uint16_t number, const channel_t *ch)
 			c->rx_nac = c->tx_nac = P25_NAC_DEFAULT;
 		}
 	}
+#endif
+#if CONFIG_P25_TRUNK
+	ced_p25t_follow_all = false;
+	if (ch->kind == CODEPLUG_KIND_P25_TRUNK) {
+		uint8_t p[1 + CODEPLUG_TAG_HEAD_MAX];
+		int n = codeplug_tag_params(number, ch, p, 1);
+		ced_p25t_follow_all = n >= 1 && (p[0] & P25_TCH_FOLLOW_ALL) != 0;
+	}
+	ced_p25t_follow_orig = ced_p25t_follow_all;
 #endif
 #if CONFIG_NXDN
 	if (ced_is_nxdn(ch)) {
@@ -3181,6 +3197,11 @@ static void ced_build(void)
 				       (r == CE_DEST && (ysf || m17) && !into) || (r == CE_TRUNK && nxdn && !into));
 		if (r == CE_CODE || r == CE_RATE || r == CE_DEST || r == CE_TRUNK ? !air_row : air && (fm_only || (dmr_only && !air_row)))
 			continue;
+#if CONFIG_P25_TRUNK
+		// P25 trunked: its own "follow every group" row; the channel has no other air-mode rows
+		if (r == CE_P25T_FOLLOW && ced_ch.kind != CODEPLUG_KIND_P25_TRUNK)
+			continue;
+#endif
 		if (nfm && (r == CE_TX_TONE || r == CE_VOX || r == CE_BURST || r == CE_TX ||
 			    r == CE_RX_ONLY || r == CE_POWER || r == CE_TOT))
 			continue;
@@ -3420,7 +3441,8 @@ static void chinfo_item(uint16_t i, ui_item_t *it)
 		TRN(CHAN_LABEL_COLOR_CODE, "Color code"),
 		TRN(LABEL_TIMESLOT, "Timeslot"), TRN(CHAN_LABEL_TX_CONTACT, "TX contact"),
 		TRN(CHAN_LABEL_RX_GROUP_LIST, "RX group list"), TRN(CHAN_LABEL_OWN_ID, "Own ID"),
-		TRN(CHAN_LABEL_DIRECT_MODE, "Direct mode"), TRN(CHAN_LABEL_TALK_PERMIT_BEEPS, "Talk permit beeps"),
+		TRN(CHAN_LABEL_DIRECT_MODE, "Direct mode"), TRN(CHAN_LABEL_FOLLOW_ALL, "Follow All"),
+		TRN(CHAN_LABEL_TALK_PERMIT_BEEPS, "Talk permit beeps"),
 		TRN(CHAN_LABEL_TALKER_ALIAS_TS1, "Talker alias TS1"),
 		TRN(CHAN_LABEL_TALKER_ALIAS_TS2, "Talker alias TS2"), TRN(CHAN_LABEL_TX_TIMEOUT, "TX time-out"),
 		TRN(WORD_SCAN, "Scan"), TRN(LABEL_BATTERY_SAVER, "Battery saver"),
@@ -3721,6 +3743,11 @@ static void chinfo_item(uint16_t i, ui_item_t *it)
 		else
 			sb_onoff(&b, ch->dmo);
 		break;
+#if CONFIG_P25_TRUNK
+	case CE_P25T_FOLLOW:
+		sb_onoff(&b, ced_p25t_follow_all);
+		break;
+#endif
 	case CE_BEEP:
 		sb_onoff(&b, !ch->no_beep);
 		break;
@@ -3819,6 +3846,11 @@ static bool ced_write(uint16_t num, bool as_new)
 			return ui_svc_write_channel_air(num, &ced_ch, ced_src, &ced_air);
 	}
 #endif
+#if CONFIG_P25_TRUNK
+	// A P25 trunked channel's "follow every group" bit travels in its tag's parameter block
+	if (ced_ch.kind == CODEPLUG_KIND_P25_TRUNK)
+		return ui_svc_write_channel_p25t_follow(num, &ced_ch, ced_src, ced_p25t_follow_all);
+#endif
 	return ui_svc_write_channel(num, &ced_ch, ced_src);
 }
 
@@ -3857,6 +3889,9 @@ static void ced_save(bool as_new)
 	ced_orig = ced_ch;
 #if CONFIG_P25 || CONFIG_NXDN || CONFIG_YSF || CONFIG_DSTAR
 	ced_air_orig = ced_air;
+#endif
+#if CONFIG_P25_TRUNK
+	ced_p25t_follow_orig = ced_p25t_follow_all;
 #endif
 	sbuf_t b;
 	sb_init(&b, msg, sizeof msg);
@@ -4341,6 +4376,9 @@ static void chinfo_select(uint16_t i, bool hold)
 		break;
 	case CE_RX_ONLY: c->rx_only = !c->rx_only; break;
 	case CE_BW: c->bw = c->bw == RADIO_BW_25K ? RADIO_BW_12K5 : RADIO_BW_25K; break;
+#if CONFIG_P25_TRUNK
+	case CE_P25T_FOLLOW: ced_p25t_follow_all = !ced_p25t_follow_all; break;
+#endif
 	case CE_RX_TONE:
 	case CE_TX_TONE:
 		if (!CONFIG_SUBTONE) {

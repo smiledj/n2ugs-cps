@@ -8607,6 +8607,14 @@ bool p25_trunk_load(uint16_t number, const channel_t *ch, p25_trunk_cfg_t *out)
 	return true;
 }
 
+bool p25_trunk_follow_save(uint16_t number, const channel_t *ch, bool follow_all)
+{
+	(void)number;
+	(void)ch;
+	stored_trunk.follow_all = follow_all;
+	return true;
+}
+
 static void p25t_view_text(char *buf, size_t cap)
 {
 	dl_text_t t;
