@@ -883,18 +883,19 @@ void p25_follow_unit(p25_follow_t *f, const p25_rx_unit_t *u, uint32_t now)
 	case P25_DUID_TDU:
 		// W2WFP (w2wfp.md 27): a talker let go. A site that keeps the channel for the group (message trunking, hang
 		// time) answers the reply there, its grant only updated on the control channel, which the rejoin rule above
-		// skips: stay for the reply until the site releases the channel (TDULC) or nothing comes
-		if (f->view.state == P25_FOLLOW_VOICE && f->view.req != P25_REQ_TALK && !f->view.unit_call) {
+		// skips: stay for the reply until the site releases the channel or nothing comes
+		if (f->view.state == P25_FOLLOW_VOICE && f->view.req != P25_REQ_TALK) {
 			if (!f->tdu_wait) {
 				f->tdu_wait = true;
 				f->t_left = now;	// (not left yet: the wait's start)
 			}
-			break;
 		}
-		/* fall through */
+		break;
 	case P25_DUID_TDULC:
-		// (on our own voice channel the caller ends it: p25_follow_talk_end)
-		if (f->view.state == P25_FOLLOW_VOICE && f->view.req != P25_REQ_TALK)
+		// Only clear LC_CALL_TRM_CAN releases the voice channel (TIA-102.AABD-B 3.5, AABF-D 7.3.8).
+		// On our own voice channel the caller ends it: p25_follow_talk_end.
+		if (f->view.state == P25_FOLLOW_VOICE && f->view.req != P25_REQ_TALK &&
+		    p25_tdulc_get(u->air, blk) >= 0 && blk[0] == 0x4F)
 			leave(f, f->probe ? LEAVE_PROBE : LEAVE_TERM, now);
 		break;
 	default:

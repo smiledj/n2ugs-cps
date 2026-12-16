@@ -17,7 +17,7 @@ State:
 |---|---|---|---|
 | Trunking signaling units (TSDU) and the header of a multi-block trunking packet: receive, FEC, CRC | yes | yes | the bench's control channel (8): 152 blocks with 1 CRC failure while only listening; one or two blocks lost around each of its own bursts |
 | Outbound messages a listener needs (2) | yes | yes | the bench's: network and RFSS status, the identifier, grants |
-| The follower: hunt, hold, follow, return (4) | yes | yes, also through the soft modem with noise | `test_p25_trunk_rx`: a grant to another unit's call followed to a second bench transmitter, its voice received and played, back on the control channel after the terminator |
+| The follower: hunt, hold, follow, return (4) | yes | yes, also through the soft modem with noise | `test_p25_trunk_rx`: a grant to another unit's call followed to a second bench transmitter, its voice received and played. The revised check across simple terminators is untested |
 | The radio core: a trunked channel, its retunes, the UI (7) | yes | yes | yes, a channel written over CPS |
 | Inbound requests and their answers (2.1) | yes | yes | the three requests decoded off air by `p25tool.py`; the bench's answers taken |
 | Registration, affiliation, voice request, transmit on the grant, return (5) | yes | yes (`radioCoreTestP25T`, a fake site) | `test_p25_trunk_tx` |
@@ -151,7 +151,7 @@ one lock).
 |---|---|---|
 | HUNT | tunes the control channel candidates in turn: the programmed ones (`cfg.cc`, first the primary), then the ones learned off air (adjacent sites, secondary channels of this system), from the last one that answered | a candidate decodes and is the system: CONTROL |
 | CONTROL | reads every block; learns identifiers and control channels; follows grants it wants | a grant followed: VOICE. Nothing decoded for 1 s, or the network status names another system: HUNT |
-| VOICE | the conventional call layer plays the call | a terminator, no voice for 1 s, the longest call, another call on the channel, an encrypted call skipped: CONTROL |
+| VOICE | the conventional call layer plays the call | call termination (below), no voice for 1 s, no reply for 1.5 s after a simple terminator, the longest call, another call on the channel, an encrypted call skipped: CONTROL |
 
 Hunting:
 
@@ -176,6 +176,7 @@ to or from `unit_id`, unless `P25_FOLLOW_NO_UNIT`):
 | Its identifier unknown | not followed (view: refused NO_IDEN); followed once the identifier arrives |
 | A TDMA identifier other than single-slot full rate | not followed (view: refused TDMA): the voice path plays Phase 1 only |
 | A group grant whose source is our own unit | not followed: not a call to listen to. As the answer to our voice request it is taken by the transmit side (5) |
+| A Phase 1 voice channel | A simple TDU ends only the transmission: wait up to 1.5 s for a reply on the same channel. Only a successfully decoded, clear LC_CALL_TRM_CAN (`0x4F`) in a TDULC releases the grant immediately. Other or protected link control does not |
 | A call left on its terminator | its updates are not followed for 1.5 s; a new grant is |
 | `hold_ms` after a followed group call | only that group is followed |
 | Otherwise | `tune(hz, GROUP or UNIT, group or target)`, state VOICE |
@@ -186,7 +187,7 @@ it back (the channel was given to another call), an ALGID other than clear marks
 encrypted voice in any case.
 
 Timers (`p25_follow.h`): dwell 600 ms, identity 4 s, control channel lost 1 s, backoff 2 s to 30 s, rejoin 1.5 s,
-voice lost 1 s (`cfg.voice_lost_ms`), longest call 120 s (`cfg.call_max_ms`).
+voice lost 1 s (`cfg.voice_lost_ms`), reply hang 1.5 s after a simple terminator, longest call 120 s (`cfg.call_max_ms`).
 
 The view (`p25_follow_view`, a consistent copy for another task): state, the control channel tried or held, its NAC,
 WACN, system, RFSS, site, the call followed (group, source, target, encrypted), identifiers known, control channels
@@ -289,6 +290,10 @@ memory the board places for P25 (the vocoder's, where it lends it); the system r
 path's part, which it needs only until the voice path starts. The radio task keeps a copy of the follower's view for
 other tasks (about 150 bytes).
 
+While hunting or holding a control channel, the call layer passes units to the follower but ignores voice
+headers and voice frames. Only a tune to a granted voice channel enables call reception. A stray voice unit
+therefore cannot open the speaker, light the receive LED or leave Home showing RX on a control channel.
+
 What the user sees: `p25.trunk` in the radio view (`RADIO_P25_TRUNK_*`: finding the system, on the control channel,
 following a call). Home's talk line says "Finding system", "Control channel" or "Following TG 201" (the grant's group
 until the call's own fields are in) instead of what PTT calls. With the transmit side on it says "Registering" until
@@ -302,8 +307,8 @@ Memory: the transmit side adds 120 bytes to the follower (lent with it) and 28 b
 view, plus the radio core's request state (`p25_trunk_t`: the burst in hand, 12 bytes, and a few flags).
 
 Tests: `radioCoreTestP25T` (host) runs the radio core against a trunked site on the fake air interface: it finds the
-system on the primary control channel, refuses PTT on a listen-only system, follows a grant for its talk group to the voice channel and plays
-the call there, comes back, leaves another group's grant and an encrypted one (skip on), does not tune a channel
+system on the primary control channel, ignores a stray voice call there, refuses PTT on a listen-only system, follows a grant for its talk group to the voice channel and plays
+the call there, keeps the grant across simple terminators, hears the reply there and comes back, leaves another group's grant and an encrypted one (skip on), does not tune a channel
 outside the radio's bands, finds the system on a second control channel programmed by number, stops with the channel
 and hunts again on return. With transmit on, the fake site reads the radio's inbound bursts and answers: registration
 and affiliation, PTT refused before them, a request granted (the radio keys on the voice channel's inbound frequency

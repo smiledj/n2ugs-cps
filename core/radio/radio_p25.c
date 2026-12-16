@@ -438,6 +438,7 @@ static void trunk_params(p25_trunk_t *t, const p25_trunk_cfg_t *l, bool tx, uint
 	cfg->unit_id = c->unit_id;
 	talk_lc(&cfg->tx_lc, false, l->talk_group);
 	cfg->trunk = true;
+	cfg->control_only = true;
 }
 
 // Radio task: a retune the follower asked is carried out (the receiver, the engine's squelch for a group call, the
@@ -455,6 +456,7 @@ static void trunk_service(p25_mem_t *m)
 		uint32_t hz = t->hz;
 		p25_engine_cfg_t c = m->eng.cfg;
 
+		c.control_only = t->what == P25_FOLLOW_TUNE_CONTROL;
 		c.rx_tgid = t->what == P25_FOLLOW_TUNE_GROUP || t->what == P25_FOLLOW_TUNE_TALK ? (uint16_t)t->id : 0u;
 		t->done = want;
 		// A frequency the radio can't receive stays untuned: the follower hears nothing there and moves on

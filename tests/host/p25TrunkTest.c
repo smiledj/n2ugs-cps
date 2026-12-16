@@ -399,6 +399,16 @@ static void unit_duid(p25_follow_t *f, uint8_t duid)
 
 	p25_follow_unit(f, &u, now_ms);
 }
+static const uint8_t release_lc[P25_LC_BYTES] = { 0x4F, 0, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF };
+static void lc_put(p25_follow_t *f, const uint8_t raw[P25_LC_BYTES])
+{
+	static uint8_t air[P25_UNIT_BYTES_MAX];
+	p25_rx_unit_t u = { .duid = P25_DUID_TDULC, .nac = NAC, .nsyms = P25_TDULC_SYMS, .air = air };
+
+	p25_unit_begin(air, P25_TDULC_SYMS, NAC, P25_DUID_TDULC, P25_SS_UNKNOWN);
+	p25_tdulc_put(air, raw);
+	p25_follow_unit(f, &u, now_ms);
+}
 static bool cc_alive;	// the control channel keeps sending (a network status block every 200 ms)
 static void run_ms(p25_follow_t *f, uint32_t ms)
 {
@@ -549,13 +559,23 @@ static void testFollowHand(void)
 	CHECK(v.state == P25_FOLLOW_VOICE && ntunes == n + 1 && tunes[n].hz == HZ_VA && tunes[n].what == P25_FOLLOW_TUNE_GROUP &&
 	      tunes[n].id == 100 && v.tg == 100 && v.src == 5555 && !v.enc, "followed to %u", tunes[n].hz);
 	retune(&f);
-	// Voice comes and goes for a while; the terminator brings us back
+	// A transmission can end before the first voice frame. Only call termination releases the grant.
+	unit_duid(&f, P25_DUID_TDU);
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "simple terminator before speech kept the grant");
+	lc_put(&f, (const uint8_t[P25_LC_BYTES]){ P25_LCF_GROUP });
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "group user link control kept the grant");
+	lc_put(&f, (const uint8_t[P25_LC_BYTES]){ 0xCF });
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "protected link control cannot release the grant");
+	unit_duid(&f, P25_DUID_TDULC);
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "undecodable link control cannot release the grant");
 	for (unsigned k = 0; k < 10; k++) {
 		run_ms(&f, 180);
 		unit_duid(&f, k & 1 ? P25_DUID_LDU2 : P25_DUID_LDU1);
 	}
 	CHECK(view(&f).state == P25_FOLLOW_VOICE, "on the voice channel while voice comes");
-	unit_duid(&f, P25_DUID_TDULC);
+	unit_duid(&f, P25_DUID_TDU);
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "end of transmission kept the grant");
+	lc_put(&f, release_lc);
 	v = view(&f);
 	CHECK(v.state == P25_FOLLOW_CONTROL && ntunes == n + 2 && tunes[n + 1].hz == HZ_CC1 && v.follows == 1, "back on the terminator");
 	retune(&f);
@@ -641,6 +661,8 @@ static void testFollowHand(void)
 	      tunes[n + 8].what == P25_FOLLOW_TUNE_UNIT && tunes[n + 8].id == OUR_UNIT, "unit call to us");
 	retune(&f);
 	unit_duid(&f, P25_DUID_TDU);
+	CHECK(view(&f).state == P25_FOLLOW_VOICE, "unit call: a simple terminator kept the grant");
+	lc_put(&f, release_lc);
 	retune(&f);
 	// ... and one between two others: not ours
 	mk_grant(b, P25_OP_UU_V_GRANT, 0, 0x100D, 1, 2);
@@ -1045,7 +1067,7 @@ static void testAccess(void)
 	CHECK(view(&f).req == P25_REQ_IDLE && tunes[ntunes - 1].what != P25_FOLLOW_TUNE_TALK, "a grant after release not taken");
 	if (view(&f).state == P25_FOLLOW_VOICE) {	// (followed as a listener: back)
 		retune(&f);
-		unit_duid(&f, P25_DUID_TDU);
+		lc_put(&f, release_lc);
 		retune(&f);
 	}
 	run_ms(&f, 500);
@@ -1202,7 +1224,7 @@ static void testFollowOptions(void)
 	p25_follow_tsbk(&f, b, 0x5A5, now_ms);
 	CHECK(view(&f).state == P25_FOLLOW_VOICE && tunes[ntunes - 1].hz == HZ_VA, "programmed plan used");
 	retune(&f);
-	unit_duid(&f, P25_DUID_TDULC);	// the site's release
+	lc_put(&f, release_lc);	// the site's release
 	retune(&f);
 	// Hold: only group 100 for 3 s
 	mk_grant(b, P25_OP_GRP_V_GRANT, 0, 0x100B, 200, 1);
@@ -1215,7 +1237,7 @@ static void testFollowOptions(void)
 	p25_follow_tsbk(&f, b, 0x5A5, now_ms);
 	CHECK(view(&f).state == P25_FOLLOW_VOICE, "hold: the held group is followed");
 	retune(&f);
-	unit_duid(&f, P25_DUID_TDULC);	// the site's release
+	lc_put(&f, release_lc);	// the site's release
 	retune(&f);
 	run_ms(&f, 3100);
 	// (the control channel was lost meanwhile: nothing came; feed it again)
@@ -1478,7 +1500,7 @@ static void voice_unit(tx_t *t)
 {
 	static uint8_t unit[P25_UNIT_BYTES_MAX];
 	uint32_t ms = sym_ms(t->made);
-	uint8_t lcraw[P25_LC_BYTES], v[P25_IMBE_BYTES];
+	uint8_t v[P25_IMBE_BYTES];
 
 	if (t->call < 0) {
 		for (unsigned i = 0; i < ncalls; i++) {
@@ -1506,11 +1528,8 @@ static void voice_unit(tx_t *t)
 
 	if (ms >= c->t1) {
 		if (c->term) {
-			p25_lc_t lc = { .lcf = P25_LCF_GROUP, .tgid = c->tg, .src = c->src };
-
-			p25_lc_build(&lc, lcraw);
 			p25_unit_begin(unit, P25_TDULC_SYMS, c->sys->nac, P25_DUID_TDULC, P25_SS_UNKNOWN);
-			p25_tdulc_put(unit, lcraw);
+			p25_tdulc_put(unit, release_lc);
 			tx_add(t, unit, P25_TDULC_SYMS, true);
 		} else {
 			tx_add(t, NULL, 48, false);
@@ -1530,6 +1549,7 @@ static void voice_unit(tx_t *t)
 		es[9] = c->enc ? 0x84 : P25_ALGID_CLEAR;
 		p25_ldu_es_put(unit, es);
 	} else {
+		uint8_t lcraw[P25_LC_BYTES];
 		p25_lc_t lc = { .lcf = P25_LCF_GROUP, .tgid = c->tg, .src = c->src };
 
 		p25_lc_build(&lc, lcraw);
@@ -1660,6 +1680,7 @@ static void air_run(uint32_t end_ms, double cpk, double sigma)
 
 			tune_pending = false;
 			tuned_hz = w->hz;
+			rig.ecfg.control_only = w->what == P25_FOLLOW_TUNE_CONTROL;
 			rig.ecfg.rx_tgid = w->what == P25_FOLLOW_TUNE_GROUP ? (uint16_t)w->id : 0;
 			p25_engine_set(&rig.eng, &rig.ecfg);
 			p25_engine_retuned(&rig.eng);
@@ -1677,7 +1698,7 @@ static void rig_begin(const p25_follow_cfg_t *cfg, uint16_t told)
 	now_ms = 0;
 	sample_n = 0;
 	prov_us = 0xFFFF0000u;	// the clock wraps inside the run
-	rig.ecfg = (p25_engine_cfg_t){ .rx_nac = cfg->nac, .tx_nac = cfg->nac, .unit_id = cfg->unit_id, .trunk = true };
+	rig.ecfg = (p25_engine_cfg_t){ .rx_nac = cfg->nac, .tx_nac = cfg->nac, .unit_id = cfg->unit_id, .control_only = true, .trunk = true };
 	CHECK(p25_engine_begin(&rig.eng, &prov, &rig.ecfg, &ehooks, NULL), "engine begins");
 	p25_follow_begin(&rig.fol, cfg, &fhooks, NULL, now_ms);
 	// The first tune: at once
@@ -1883,7 +1904,7 @@ static void testReplyWait(void)
 	CHECK(view(&f).state == P25_FOLLOW_VOICE, "reply wait: followed again");
 	retune(&f);
 	unit_duid(&f, P25_DUID_TDU);
-	unit_duid(&f, P25_DUID_TDULC);
+	lc_put(&f, release_lc);
 	CHECK(view(&f).state == P25_FOLLOW_CONTROL, "reply wait: the release ends it");
 	p25_follow_end(&f);
 }

@@ -368,7 +368,7 @@ on a computer ([P25 and NXDN in the editor](04-programming.md#p25-and-nxdn)). A 
 |---|---|
 | Finding system | Trying the system's control channels in turn |
 | Control channel | On the control channel, waiting for a call to the channel's talkgroup |
-| Following TG 201 | On the voice channel of a call. It goes back to the control channel when the call ends |
+| Following TG 201 | On the voice channel of a call. The radio stays through pauses between transmissions until the system ends the call, no reply comes within 1.5 s, or the radio loses the voice signal |
 | Registering | Transmit is on: registering with the system and joining the talkgroup |
 | TG 201 | Registered. PTT asks the system for a voice channel |
 | Wait, Queued | PTT is held and the request is with the system. Talk when home shows the transmission |

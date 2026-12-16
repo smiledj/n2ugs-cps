@@ -646,9 +646,10 @@ to the control channel at once, and for 1.5 s skipped the grant updates of that 
 rejoin a call that had ended. A site that keeps the channel for the group (message trunking, hang time) carries the
 reply on the same channel and announces it only with those updates: a quick reply was missed, or joined late.
 
-- **The fix** (`p25_follow.c`): a group call's simple terminator (TDU) no longer leaves the channel. The follower waits
-  there for the reply (voice again: it plays) for up to `P25_FOLLOW_REPLY_HANG_MS` (1.5 s). The site's release (TDULC)
-  ends the wait at once, as do PTT and the limits as before. A unit to unit call leaves on its terminator, as before.
+- **The fix** (`p25_follow.c`): a simple terminator (TDU) no longer leaves the channel. The follower waits
+  there for the reply (voice again: it plays) for up to `P25_FOLLOW_REPLY_HANG_MS` (1.5 s). Only a decoded, clear
+  LC_CALL_TRM_CAN (`0x4F`) in a TDULC ends the wait at once, as do PTT and the limits as before. This applies to
+  group and unit to unit calls.
 - The cost: while waiting, grants of other talk groups on the control channel are missed (at most 1.5 s, and only
   right after a call), as on a trunked radio's hang.
 

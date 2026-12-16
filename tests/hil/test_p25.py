@@ -86,6 +86,11 @@ a grant (p25t.follows) to the voice channel's frequency (p25t.voice_hz), receive
 LDU pair's voice frames, its unit and talk group from the link control, frames played) and be back on the control
 channel while that still plays. The backup is written back afterwards. Skipped as test_p25_trunk_tx is, and without a
 second transmitter.
+	test_p25_trunk_rx_pauses (opt-in: --p25-trunk-channel NAME; nothing is sent, PTT is not
+pressed): watches a live system's existing receive-only trunked channel through a call with a
+pause. The voice grant must be kept across the pause, and control-channel reception must not
+report RX or played voice. No suitable call in FOLLOW_WAIT_S skips the test: the traffic
+is the system's.
 
 Skipped without CONFIG_P25, on a channel in a listen-only band, and in hotspot mode."""
 import json
@@ -649,6 +654,59 @@ def test_p25_trunk_follow(radio, pytestconfig):
     if radio.view(["channel"]).get("ch.kind") != str(KIND_P25_TRUNK):
         radio.wait_for(lambda x: x.get("p25t.on") == "0", 3.0, sections=("p25_trunk",), what="the follower stopped")
 
+
+@pytest.mark.feature("p25_trunk")
+def test_p25_trunk_rx_pauses(radio, pytestconfig):
+	name = rig(pytestconfig, "p25-trunk-channel")
+	if "P25_TRUNK" not in radio.features():
+		skip("not_built", "built without CONFIG_P25_TRUNK")
+	p25_ready(radio)
+	snap = radio.snapshot()
+	try:
+		select_named(radio, name)
+		ch = radio.view(["core", "channel"])
+		if ch.get("ch.kind") != str(KIND_P25_TRUNK):
+			skip("state", f"channel {name!r} is kind {ch.get('ch.kind')}, not a P25 trunked one")
+		if ch.get("mode") != "p25":
+			skip("no_hw", "the channel is parked: the board's air interface can't carry P25")
+		v = radio.wait_for(lambda x: x.get("p25t.on") == "1" and x.get("p25t.state") == "2", CC_WAIT_S,
+		                   sections=("p25_trunk",), what="the follower on the system's control channel")
+		if v.get("p25t.tx") != "0":
+			skip("state", "the trunked channel permits transmission: configure the system listen only or the channel RX only")
+		end = time.monotonic() + FOLLOW_WAIT_S
+		calls0 = as_int(v.get("p25.rx_calls")) or 0
+		heard = False
+		pause_at = None
+		pause_seen = False
+		while time.monotonic() < end:
+			v = trunk_view(radio)
+			state = as_int(v.get("p25t.state"))
+			if state == 2:
+				assert v.get("p25.rx") != "1" and v.get("p25.played") != "1", f"stray voice on the control channel: {v}"
+			elif state == 3:
+				if v.get("p25.rx") == "1":
+					heard = True
+					pause_at = None
+				elif heard:
+					if pause_at is None:
+						pause_at = time.monotonic()
+					elif time.monotonic() - pause_at >= 0.2:
+						pause_seen = True
+						break
+			assert (as_int(v.get("p25.tx_calls")) or 0) == 0 and (as_int(v.get("p25t.bursts")) or 0) == 0, v
+			assert (as_int(v.get("p25t.reg_tx")) or 0) == 0 and (as_int(v.get("p25t.aff_tx")) or 0) == 0, v
+			assert (as_int(v.get("p25t.req_tx")) or 0) == 0, v
+			time.sleep(0.05)
+		if not pause_seen:
+			skip("state", f"no received call with a pause of at least 200 ms in {FOLLOW_WAIT_S:.0f} s")
+		assert (as_int(v.get("p25.rx_calls")) or 0) > calls0, "no voice received on the grant"
+		print(f"\\np25 trunk: voice grant kept across a receive pause; TG {v.get('p25t.tg')}, "
+		      f"voice {int(v['p25t.voice_hz']) / 1e6:.5f} MHz")
+		v = radio.wait_for(lambda x: x.get("p25t.state") == "2", 130.0, sections=("p25", "p25_trunk"),
+		                   what="the follower back on the control channel")
+		assert v.get("p25.rx") != "1" and v.get("p25.played") != "1", f"stuck voice on return to control: {v}"
+	finally:
+		radio.restore(snap)
 
 # --- A trunked channel with transmit on, against a control channel the bench plays (p25-trunking.md 5, 8) ---
 

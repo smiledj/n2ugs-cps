@@ -51,6 +51,7 @@ bool enc_tx;		// refuse PTT if this channel requires encryption and cannot encry
 	uint8_t enc_alg;
 #endif
 #if CONFIG_P25_TRUNK
+	bool control_only;	// hunting or holding a control channel
 	bool trunk;		// trunking signaling is received too (a control channel, or a voice channel it granted)
 #endif
 } p25_engine_cfg_t;
