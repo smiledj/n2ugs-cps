@@ -8619,6 +8619,9 @@ static const tr_id_t n_zone_scan_dwell[] = { TRX(ZONE_SCAN_VALUE_25_MS, "25 ms")
 static const int16_t v_scan_delay[] = { 0, 500, 1000, 2000, 3000, 5000, 10000 };
 static const tr_id_t n_scan_delay[] = { TRX(VALUE_0_S, "0 s"), TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"),
 	TRX(VALUE_2_S, "2 s"), TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s"), TRX(VALUE_10_S, "10 s") };
+static const int16_t v_p25_hang[] = { 500, 1000, 2000, 3000, 4000, 5000 };
+static const tr_id_t n_p25_hang[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_2_S, "2 s"),
+	TRX(VALUE_3_S, "3 s"), TRX(VALUE_4_S, "4 s"), TRX(VALUE_5_S, "5 s") };
 static const set_item_t s_zone_scan[] = {
 	LIST(TRN(SET_LABEL_EMPTY_CHANNEL_DWELL, "Empty-channel dwell"), "zone scan speed delay channel time",
 	     UI_SET_ZONE_SCAN_DWELL, v_zone_scan_dwell, n_zone_scan_dwell),
@@ -8729,6 +8732,7 @@ static const set_item_t s_display[] = {
 };
 static const set_item_t s_talk[] = {
 	NUMBER(TRN(SET_LABEL_REPLY_WINDOW, "Reply window"), NULL, UI_SET_REPLY_S, 0, 30, 1, " s"),
+	LIST(TRN(SET_LABEL_P25_HANG, "P25 Hang"), NULL, UI_SET_P25_HANG, v_p25_hang, n_p25_hang),
 	LIST(TRN(SET_LABEL_TX_TIMEOUT, "TX timeout"), "TOT", UI_SET_TOT_S, v_tot, n_tot),
 	NUMBER(TRN(SET_LABEL_DEFAULT_SQUELCH, "Default squelch"), NULL, UI_SET_SQUELCH, 0, 9, 1, NULL),
 #if CONFIG_VFO

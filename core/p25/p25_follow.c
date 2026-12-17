@@ -971,7 +971,7 @@ void p25_follow_tick(p25_follow_t *f, uint32_t now)
 				leave(f, LEAVE_PROBE, now);
 		} else if (f->tdu_wait) {
 			// W2WFP (w2wfp.md 27): no reply and no release: the call is over
-			if (elapsed(now, f->t_left, P25_FOLLOW_REPLY_HANG_MS))
+			if (elapsed(now, f->t_left, c->reply_hang_ms ? c->reply_hang_ms : P25_FOLLOW_REPLY_HANG_MS))
 				leave(f, LEAVE_TERM, now);
 		} else if (elapsed(now, f->t_good, c->voice_lost_ms ? c->voice_lost_ms : P25_FOLLOW_VOICE_LOST_MS)) {
 			count(&f->view.voice_lost);

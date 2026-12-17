@@ -8,6 +8,7 @@
 #include <string.h>
 #include "board.h"
 #include "radio/radio_p25.h"
+#include "radio/radio.h"
 #include "p25/p25_codeplug.h"
 #include "codeplug/codeplug_modes.h"
 #include "radio/radio_bands.h"
@@ -431,6 +432,11 @@ static void trunk_params(p25_trunk_t *t, const p25_trunk_cfg_t *l, bool tx, uint
 						  .tdma = l->iden[i].type == P25_IDEN_TDMA };
 	c->iden = t->iden;
 	c->hold_ms = (uint32_t)l->sys.hold_s * 1000u;	// 0: no hold
+	{
+		radio_settings_t s;
+		radio_get_settings(&s);
+		c->reply_hang_ms = s.p25_hang_ms;
+	}
 
 	memset(cfg, 0, sizeof(*cfg));
 	cfg->silence = SILENCE;
@@ -898,6 +904,7 @@ bool radio_p25_poll(radio_p25_view_t *v)
 		n.treg = tview.v.reg;
 		n.treq = tview.v.req;
 		n.twhy = twhy;
+		n.follow_all = (mem->trunk.cfg.flags & P25_FOLLOW_ALL_GROUPS) != 0;
 		// On the voice channel before the call's fields are in: the grant's
 		if (n.trunk == RADIO_P25_TRUNK_VOICE && !ev.rx_active) {
 			n.dst = tview.v.unit_call ? tview.v.dst : tview.v.tg;

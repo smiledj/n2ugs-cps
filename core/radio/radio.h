@@ -120,6 +120,7 @@ typedef struct {
 	// W2WFP (w2wfp.md 36): receive sensitivity, RX_SENS_* (radio/voice_audio.h): the weakest signal that opens the
 	// speaker (0 Normal: no limit)
 	uint8_t rx_sens;
+	uint16_t p25_hang_ms;	// P25 trunked: reply hang time after a simple terminator (500 .. 5000 ms, default 500)
 } radio_settings_t;
 
 // radio_settings_t.bcast_step: 200 kHz between the odd tenths (88.1, 88.3 MHz: the broadcast channels of the

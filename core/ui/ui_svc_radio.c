@@ -268,6 +268,23 @@ bool ui_svc_nxdn_trunk(uint8_t mode)
 #endif
 }
 
+bool ui_svc_p25t_follow(bool follow_all)
+{
+#if CONFIG_P25_TRUNK
+	radio_get_view(&ui_svc_view);
+	// A stored P25 trunked channel only (a channel of its kind, not the VFO). The write carries the whole channel, so
+	// a copy of the on-view channel goes through the storage job over P25_TCH_FOLLOW_ALL.
+	if (ui_svc_view.hotspot || ui_svc_view.vfo || ui_svc_view.ch.kind != CODEPLUG_KIND_P25_TRUNK ||
+	    ui_svc_view.channel_number == 0)
+		return false;
+	return ui_svc_write_channel_p25t_follow(ui_svc_view.channel_number, &ui_svc_view.ch,
+						ui_svc_view.channel_number, follow_all);
+#else
+	(void)follow_all;
+	return false;
+#endif
+}
+
 bool ui_svc_ysf_destination(const char *dest)
 {
 #if CONFIG_YSF
@@ -790,6 +807,11 @@ void ui_svc_apply(uint8_t id, int32_t value)
 #if CONFIG_BCAST_FM
 	case UI_SET_BCAST_STEP:
 		rs.bcast_step = value == 100 ? RADIO_BCAST_STEP_100 : RADIO_BCAST_STEP_200_ODD;
+		break;
+#endif
+#if CONFIG_P25_TRUNK
+	case UI_SET_P25_HANG:
+		rs.p25_hang_ms = v16 >= 500 && v16 <= 5000 ? (uint16_t)v16 : 500;
 		break;
 #endif
 #if CONFIG_DUAL_WATCH

@@ -175,6 +175,7 @@ enum {
 	QT_YSF_DT,		// the YSF VFO voice data type (tile 3)
 	QT_NXDN_TRUNK,		// the NXDN VFO's Type-C trunking: off, our group, every group (tile 9, nxdn-trunking.md)
 	QT_YSF_WX,		// N2UGS: WIRES-X on a YSF channel or the VFO (tile 9)
+	QT_P25T_FOLLOW,		// a P25 trunked channel's "follow every group" (tile 6), in place of VOX (p25-trunking.md)
 };
 // N2UGS: open WIRES-X where it can work (a YSF channel), else say what it needs (ui_wiresx.c)
 void ui_wiresx_open(void);

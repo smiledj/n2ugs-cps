@@ -1791,6 +1791,16 @@ static void quick_activate(int tile)
 		break;
 	}
 #endif
+#if CONFIG_P25_TRUNK
+	case QT_P25T_FOLLOW:
+		// On/Off: the same "follow every group of the system" bit as the channel editor's Follow All row
+		if (ui_svc_p25t_follow(!view->p25.follow_all))
+			ui_toast(view->p25.follow_all ? TR(QUICK_TOAST_FOLLOW_ALL_OFF, "Follow All: off") :
+				TR(QUICK_TOAST_FOLLOW_ALL_ON, "Follow All: on"));
+		else
+			quick_unavailable(kind);
+		break;
+#endif
 	case QT_MONITOR:
 		if (!ui_svc_monitor(!view->monitor))
 			quick_unavailable(kind);

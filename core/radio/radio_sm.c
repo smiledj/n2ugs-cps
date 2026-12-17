@@ -385,6 +385,7 @@ void radio_settings_default(radio_settings_t *s)
 	s->rpt_beacon = false;		// transmits: off until the user turns it on (P7)
 	s->sfr_rx = 0;			// DMR_SFR_RX_REPEATER
 	s->sfr_cwid = 0;		// transmits: off until the user turns it on
+	s->p25_hang_ms = 500;		// P25 trunked: reply hang after a simple terminator (0.5 s)
 }
 
 static void activity(radio_sm_t *sm, uint32_t now_ms)

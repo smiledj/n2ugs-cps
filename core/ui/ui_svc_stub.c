@@ -32,6 +32,7 @@ WEAK bool ui_svc_dmr_color_code(uint8_t cc) { (void)cc; return false; }
 WEAK bool ui_svc_air_code(uint32_t code) { (void)code; return false; }
 WEAK bool ui_svc_air_target(uint32_t id) { (void)id; return false; }
 WEAK bool ui_svc_nxdn_trunk(uint8_t mode) { (void)mode; return false; }
+WEAK bool ui_svc_p25t_follow(bool follow_all) { (void)follow_all; return false; }
 WEAK bool ui_svc_ysf_destination(const char *dest) { (void)dest; return false; }
 WEAK bool ui_svc_ysf_dt(uint8_t dt) { (void)dt; return false; }
 WEAK bool ui_svc_ysf_wx(uint8_t command, uint32_t room, uint32_t rx_hz)

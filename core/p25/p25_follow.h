@@ -86,6 +86,7 @@ typedef struct {
 	const p25_follow_iden_t *iden;	// P25_FOLLOW_IDENS entries when iden_set
 	uint32_t hold_ms;	// after a followed group call, only its talk group is followed for this long; 0 none
 	uint32_t voice_lost_ms;	// no voice for this long on a voice channel: back; 0 default
+	uint32_t reply_hang_ms;	// after a simple terminator: stay this long for the reply; 0 default (P25_FOLLOW_REPLY_HANG_MS)
 	uint32_t call_max_ms;	// on a voice channel at most; 0 default
 	uint32_t fallback_ms;	// no control channel for this long: the fallback hook; 0 never
 } p25_follow_cfg_t;

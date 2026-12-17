@@ -100,6 +100,9 @@ bool ui_svc_air_code(uint32_t code);
 bool ui_svc_air_target(uint32_t id);
 // The NXDN VFO's trunking (RADIO_NXDN_TRUNK_*); false: not an NXDN VFO, or not in this build
 bool ui_svc_nxdn_trunk(uint8_t mode);
+// The P25 trunked channel's "follow every group" (On/Off): writes the channel's P25_TCH_FOLLOW_ALL bit. false: not a
+// stored P25 trunked channel, or the write could not start
+bool ui_svc_p25t_follow(bool follow_all);
 bool ui_svc_ysf_destination(const char *dest);
 bool ui_svc_ysf_dt(uint8_t dt);
 // N2UGS: WIRES-X (radio_req_ysf_wx, radio_get_ysf_wx); false / zeros in a build without YSF
@@ -445,6 +448,7 @@ typedef enum {
 	// The VFO's step in the broadcast band, whatever the VFO step (Settings > Talk, CONFIG_BCAST_FM;
 	// radio_settings_t.bcast_step) in kHz: 200 (the odd tenths) or 100
 	UI_SET_BCAST_STEP,
+	UI_SET_P25_HANG,	// P25 trunked: reply hang time after a simple terminator, 500 .. 5000 ms
 	UI_SET_ZONE_OFFERS,	// accept zone shares from other radios: 1 on (the default), 0 off (settings_t.zs_offers)
 	UI_SET_DMR_ID,		// the radio's own DMR ID in the codeplug, 1..CODEPLUG_DMR_ID_MAX (a set is a codeplug write job)
 	UI_SET_REF_TRIM,	// reference oscillator trim, ppb -10000..+10000 (Settings > Advanced; settings_t.ref_trim_ppb)

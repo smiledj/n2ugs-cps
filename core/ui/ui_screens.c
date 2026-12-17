@@ -5494,6 +5494,12 @@ uint8_t ui_quick_kind(int pos, const radio_view_t *v)
 	if (v->vfo && v->ch.mode == RADIO_MODE_NXDN && pos == 8)
 		return QT_NXDN_TRUNK;	// in place of Bright (Settings keeps it)
 #endif
+#if CONFIG_P25_TRUNK
+	// A P25 trunked channel follows its system; the VOX tile is not available, "follow every group" is (the channel
+	// editor's P25_TCH_FOLLOW_ALL). Show FlwAll on tile 6, as the channel editor does it on its "Follow All" row.
+	if (!v->vfo && v->ch.kind == CODEPLUG_KIND_P25_TRUNK && pos == 5)
+		return QT_P25T_FOLLOW;
+#endif
 	if (v->vfo && (kind == QT_MONITOR || kind == QT_PRIVACY || (air_mode && kind == QT_VOX)))
 		return QT_SPLIT;	// the VFO's TX frequency; Monitor stays on its key, privacy on channels
 	return kind;
@@ -5537,6 +5543,7 @@ bool ui_quick_tile(int tile, const radio_view_t *v, const ui_state_t *s, char *l
 		[QT_NXDN_TRUNK] = TRN(QUICK_LABEL_TRUNK, "Trunk"),
 		[QT_YSF_DT] = TRX(QUICK_LABEL_YSF_DT, "DT"),
 		[QT_YSF_WX] = TRX(QUICK_LABEL_YSF_WX, "WX"),
+		[QT_P25T_FOLLOW] = TRX(QUICK_LABEL_FOLLOW_ALL, "FlwAll"),
 	};
 	uint8_t kind = ui_quick_kind(tile, v);
 	bool editing = s->quick_edit && s->quick_focus == tile;
@@ -5716,6 +5723,11 @@ bool ui_quick_tile(int tile, const radio_view_t *v, const ui_state_t *s, char *l
 			sb_chr(&b, '?');	// not registered (yet)
 		else if (v->nxdn.tstate == RADIO_NXDN_TS_VOICE || v->nxdn.tstate == RADIO_NXDN_TS_TALK)
 			sb_chr(&b, '*');	// on a voice channel
+		return true;
+#endif
+#if CONFIG_P25_TRUNK
+	case QT_P25T_FOLLOW:
+		sb_str(&b, v->p25.follow_all ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
 		return true;
 #endif
 #if CONFIG_YSF

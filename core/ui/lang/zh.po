@@ -525,6 +525,16 @@ msgid "Trunk off"
 msgstr "集群关闭"
 
 #: core/ui/ui_app.c
+msgctxt "QUICK_TOAST_FOLLOW_ALL_OFF"
+msgid "Follow All: off"
+msgstr ""
+
+#: core/ui/ui_app.c
+msgctxt "QUICK_TOAST_FOLLOW_ALL_ON"
+msgid "Follow All: on"
+msgstr ""
+
+#: core/ui/ui_app.c
 msgctxt "QUICK_TOAST_VOX_OFF"
 msgid "VOX off"
 msgstr "VOX 关"
@@ -4678,6 +4688,11 @@ msgstr "语言"
 msgctxt "SET_LABEL_REPLY_WINDOW"
 msgid "Reply window"
 msgstr "回复窗口"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_P25_HANG"
+msgid "P25 Hang"
+msgstr ""
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_TX_TIMEOUT"
