@@ -1,137 +1,105 @@
-# N2UGS CPS — free Baofeng DM-32UV firmware and programming software (CPS)
+# N2UGS CPS — бесплатная прошивка и программное обеспечение для программирования (CPS) Baofeng DM-32UV
 
-**Open it in your browser: <https://www.flashmydm32.com/>**
+**Откройте в браузере: <https://www.flashmydm32.com/>**
 
-A free, open-source **web flasher and codeplug editor for the Baofeng DM-32UV** (also sold as the **DM-32**), and
-the **N2UGS firmware** it installs: P25 and DMR trunking, NXDN, D-STAR, M17, YSF, AM airband and an APRS street map
-on the radio. Everything runs in Chrome or Edge on Windows, macOS, Linux or ChromeOS, over the radio's USB programming
-cable, with nothing to install. Your radio's data, backups and files never leave your computer.
+Бесплатное программное обеспечение с открытым исходным кодом для прошивки через веб-интерфейс и редактирования кодплага для рации **Baofeng DM-32UV** (также продается как **DM-32**), а также **прошивка N2UGS**, которую она устанавливает: транкинг P25 и DMR, NXDN, D-STAR, M17, YSF, авиационный диапазон AM и уличная карта APRS прямо на рации. Всё работает в Chrome или Edge на Windows, macOS, Linux или ChromeOS через USB-кабель для программирования рации, без необходимости что-либо устанавливать. Данные вашей рации, резервные копии и файлы никогда не покидают ваш компьютер.
 
-**Latest firmware: N2UGS Firmware 2026.12.12-cp28-n2ugs** — APRS Map, WaveX-style menus and trunked talkgroup
-picking. The site shows what changed in a *What's new* window after each release.
+**Последняя версия прошивки: N2UGS Firmware 2026.12.12-cp28-n2ugs** — карта APRS, меню в стиле WaveX и выбор транковых разговорных групп. Сайт показывает изменения в окне *Что нового* после каждого релиза.
 
-![The N2UGS CPS home page](.github/screenshots/home-page.png)
+![Главная страница N2UGS CPS](.github/screenshots/home-page.png)
 
-## What's in it
+## Что внутри
 
-**The flasher** backs up the radio, installs or updates the N2UGS firmware, and restores the original Baofeng
-firmware from your backup whenever you want.
+**Прошивальщик (Flasher)** создает резервную копию рации, устанавливает или обновляет прошивку N2UGS и восстанавливает оригинальную прошивку Baofeng из вашей резервной копии в любое время.
 
-**The codeplug editor** reads, edits and writes the radio, or works on files:
+**Редактор кодплага** читает, редактирует и записывает данные в рацию или работает с файлами:
 
-- Channels in FM, AM, DMR, P25, NXDN, D-STAR, M17 and YSF, each mode tagged in its own color
-- Zones, scan lists, personalities, talkgroups with folders, contacts, RX group lists, DTMF contacts and APRS
-- Trunked systems: P25 trunking and DMR Tier III / Connect Plus
-- MDC-1200 ANI decode per channel, and MDC unit names (shared and per-zone lists, unit IDs in hex), kept in the DMR ID database
-- Fire tones: Quick Call II paging departments by dispatch, and the FM channels that listen for them
-- **APRS Map**: search for a place, choose a radius, build a street map from OpenStreetMap, preview it, and write it to
-  the radio (only the blocks that changed). Maps save and open as `.n2map` files
-- An importer for RadioReference talkgroups and the RadioID.net DMR ID database
-- The radio's keys, display styles (Standard, Tactical, Modern), night mode, audio, boot text and startup image
-- Open and save `.bin` codeplugs, CSV and qdmr YAML. There is a problems checker before you write.
-- Dark and light themes, in 12 languages with a flag menu in the header: English (default), Spanish, Brazilian
-  Portuguese, French, Italian, German, Polish, Russian, Serbian (Latin), Greek, Filipino and Malay (`/es/`, `/pt/`,
-  `/fr/`, `/it/`, `/de/`, `/pl/`, `/ru/`, `/sr/`, `/el/`, `/fil/`, `/ms/`). The guides, comparison and changelog are in English.
-  Every language but English and Spanish is built from the English pages by `tools/langs.py` from
-  `i18n/<code>.json`; run it after `tools/set_firmware.py`, `tools/seo.py` and `tools/guides.py`, then
-  `tools/stamp.py` and `tools/make_pwa.py`.
+- Каналы в режимах FM, AM, DMR, P25, NXDN, D-STAR, M17 и YSF, каждый режим помечен своим цветом
+- Зоны, списки сканирования, профили (personalities), разговорные группы (talkgroups) с папками, контакты, списки групп приема (RX group lists), контакты DTMF и APRS
+- Транковые системы: транкинг P25 и DMR Tier III / Connect Plus
+- Декодирование MDC-1200 ANI для каждого канала и имена устройств MDC (общие и зональные списки, идентификаторы устройств в hex), хранящиеся в базе данных DMR ID
+- Пожарные тоны: страницы диспетчерских служб Quick Call II и FM-каналы, которые их прослушивают
+- **Карта APRS**: поиск места, выбор радиуса, построение уличной карты из OpenStreetMap, предварительный просмотр и запись её в рацию (записываются только измененные блоки). Карты сохраняются и открываются как файлы `.n2map`
+- Импортер для разговорных групп RadioReference и базы данных DMR ID RadioID.net
+- Назначение клавиш рации, стили отображения (Стандартный, Тактический, Современный), ночной режим, настройки аудио, текст при загрузке и стартовое изображение
+- Открытие и сохранение кодплагов в форматах `.bin`, CSV и qdmr YAML. Перед записью выполняется проверка на наличие проблем.
+- Темная и светлая темы, 12 языков с меню флагов в заголовке: английский (по умолчанию), испанский, бразильский португальский, французский, итальянский, немецкий, польский, русский, сербский (латиница), греческий, филиппинский и малайский (`/es/`, `/pt/`, `/fr/`, `/it/`, `/de/`, `/pl/`, `/ru/`, `/sr/`, `/el/`, `/fil/`, `/ms/`). Руководства, сравнение и журнал изменений доступны на английском языке. Каждый язык, кроме английского и испанского, генерируется из английских страниц с помощью `tools/langs.py` из `i18n/<code>.json`; запускайте его после `tools/set_firmware.py`, `tools/seo.py` и `tools/guides.py`, затем `tools/stamp.py` и `tools/make_pwa.py`.
 
-**The N2UGS firmware** builds on Open25-DM32 and lyra XE1POC's P25 and NXDN work, with:
+**Прошивка N2UGS** основана на Open25-DM32 и разработках P25/NXDN от lyra XE1POC, и включает:
 
-- Connect Plus trunking (follows the control channel, no scanning)
-- MDC-1200 decode with caller ID and Last ID on the Home screen
-- Fire/EMS tone paging (Quick Call II two-tone and long tone) on chosen FM channels: one alert beep and a banner
-- The RadioWorks (W2WFP) features: scan lists, personalities, display styles, programmable keys, PTT delay, night
-  mode, NXDN alias and audio settings
-- A **SITE** marker in the status bar on trunked channels. It stays on when the radio is locked to the control
-  channel and blinks while it is hunting.
-- The N2UGS start screen
-- **New in cp28:**
-  - **APRS Map**: a street map of your area with the stations you hear, drawn with their APRS symbols and calls.
-    Tracking tunes the APRS frequency and gives your channel back; with no map loaded you get radar rings.
-    Tools > APRS Map, or a key
-  - **WaveX-style menus**: a grid of app tiles on the menu and lists on rounded cards
-  - **Talkgroups list** on listen-only trunked channels: press Up or Down and pick one talkgroup to listen to alone
-  - **The talkgroup on the Home screen**: the status card shows the talkgroup monitored, or the one a call lands on
+- Транкинг Connect Plus (следит за контрольным каналом, без сканирования)
+- Декодирование MDC-1200 с отображением ID вызывающего и последнего ID на главном экране
+- Пожарные/медицинские тоновые вызовы (двухтоновый и длинный тон Quick Call II) на выбранных FM-каналах: один звуковой сигнал и баннер
+- Функции RadioWorks (W2WFP): списки сканирования, профили, стили отображения, программируемые клавиши, задержка PTT, ночной режим, псевдонимы NXDN и настройки аудио
+- Индикатор **SITE** в строке состояния на транковых каналах. Он горит постоянно, когда рация заблокирована на контрольном канале, и мигает во время поиска.
+- Стартовый экран N2UGS
+- **Новое в cp28:**
+  - **Карта APRS**: уличная карта вашей местности с отображением станций, которые вы слышите, нарисованных с их символами и позывными APRS. При отслеживании (Tracking) настраивается частота APRS, а затем возвращается ваш канал; если карта не загружена, отображаются радарные круги. Инструменты > Карта APRS или назначенная клавиша
+  - **Меню в стиле WaveX**: сетка плиток приложений в меню и списки на скругленных карточках
+  - **Список разговорных групп** на транковых каналах только для прослушивания: нажмите Вверх или Вниз и выберите одну разговорную группу для прослушивания
+  - **Разговорная группа на главном экране**: карточка статуса показывает отслеживаемую разговорную группу или ту, на которую поступает вызов
 
-![N2UGS Firmware cp28 on the DM-32UV: the APRS Map, Tracking, the bright map, the WaveX menu and a trunked talkgroup](.github/screenshots/radio-cp28.png)
+![Прошивка N2UGS cp28 на DM-32UV: карта APRS, отслеживание, яркая карта, меню WaveX и транковая разговорная группа](.github/screenshots/radio-cp28.png)
 
 | | |
 |---|---|
-| ![Channel dialog](.github/screenshots/channel-dialog.png) | ![Light theme](.github/screenshots/editor-light.png) |
-| ![Start screen](.github/screenshots/boot-screen.png) | ![MDC in the display styles](.github/screenshots/mdc-styles.png) |
-| ![The APRS Map tab in the codeplug editor](.github/screenshots/aprs-map-tab.png) | |
+| ![Диалог канала](.github/screenshots/channel-dialog.png) | ![Светлая тема](.github/screenshots/editor-light.png) |
+| ![Стартовый экран](.github/screenshots/boot-screen.png) | ![MDC в стилях отображения](.github/screenshots/mdc-styles.png) |
+| ![Вкладка карты APRS в редакторе кодплага](.github/screenshots/aprs-map-tab.png) | |
 
-## Getting started
+## Начало работы
 
-1. Use **Chrome or Edge** on Windows, macOS, Linux or ChromeOS. Firefox and Safari have no Web Serial.
-2. Plug in the DM-32UV's USB programming cable.
+1. Используйте **Chrome или Edge** на Windows, macOS, Linux или ChromeOS. Firefox и Safari не поддерживают Web Serial.
+2. Подключите USB-кабель для программирования DM-32UV.
 
-**Already on N2UGS Firmware (update):** switch the radio on, select an analog FM channel and stop scanning and dual
-watch. Open the **[Flasher](https://www.flashmydm32.com/flash/)**, choose **Update**, then **Connect**,
-and **Install**. An update keeps your channels, settings, calibration and codec. Check the version on the radio in
-**Settings > My radio > About**.
+**Обновление (уже установлена прошивка N2UGS)**: включите рацию, выберите аналоговый FM-канал, остановите сканирование и двойной прием (dual watch). Откройте **[Прошивальщик](https://www.flashmydm32.com/flash/)**, выберите **Update** (Обновить), затем **Connect** (Подключить) и **Install** (Установить). Обновление сохраняет ваши каналы, настройки, калибровку и кодек. Проверьте версию на рации в **Settings > My radio > About** (Настройки > Моя рация > О программе).
 
-**First install (Baofeng firmware):** open the Flasher and choose **Install**. Keep the backup it makes: it is your
-way back to the stock firmware. If asked, put the radio in update mode (switch it off, hold **PTT** and **SK1**, switch
-it on; a green LED means it's ready).
+**Первая установка (оригинальная прошивка Baofeng)**: откройте Прошивальщик и выберите **Install** (Установить). Сохраните созданную резервную копию: это ваш путь назад к заводской прошивке. Если потребуется, переведите рацию в режим обновления (выключите её, удерживайте **PTT** и **SK1**, включите; зеленый светодиод означает готовность).
 
-**Then:** open the **[Codeplug editor](https://www.flashmydm32.com/codeplug/)** and choose **Read from
-Radio**. For the APRS Map, build a map of your area in the editor's **APRS Map** tab and write it to the radio.
+**Далее**: откройте **[Редактор кодплага](https://www.flashmydm32.com/codeplug/)** и выберите **Read from Radio** (Читать из рации). Для карты APRS постройте карту вашей местности на вкладке **APRS Map** в редакторе и запишите её в рацию.
 
-The site also installs as an app (the install icon in Chrome's address bar) and then works offline. A single-file
-offline editor is in [`downloads/`](downloads/).
+Сайт также можно установить как приложение (значок установки в адресной строке Chrome), после чего он будет работать офлайн. Однофайловый офлайн-редактор находится в папке [`downloads/`](downloads/).
 
-The AMBE voice codec is **never** in this repository. The flasher takes it from your own radio, or from an official
-Baofeng firmware file, and merges it in your browser.
+Голосовой кодек AMBE **никогда** не хранится в этом репозитории. Прошивальщик берет его из вашей собственной рации или из официального файла прошивки Baofeng и объединяет его в вашем браузере.
 
-## Running it yourself
+## Запуск локально
 
-Web Serial needs a secure origin, and `localhost` counts. Clone the repository and run `start-loader.bat`
-(Windows) or `./start-loader.sh` (Linux and macOS). Either one serves this folder on <http://localhost:8320> and opens it.
+Web Serial требует безопасного источника (secure origin), и `localhost` считается таковым. Склонируйте репозиторий и запустите `start-loader.bat` (Windows) или `./start-loader.sh` (Linux и macOS). Любой из них запустит сервер для этой папки на <http://localhost:8320> и откроет её в браузере.
 
-## Firmware source
+## Исходный код прошивки
 
-The firmware image in [`firmware/dm32/`](firmware/dm32/) is built from the
-**[`firmware-source`](https://github.com/einsteine77/n2ugs-cps/tree/firmware-source)** branch of this repository
-(GPL-3.0-or-later). That branch has the full history and credits every author. To build it:
+Образ прошивки в [`firmware/dm32/`](firmware/dm32/) собирается из ветки **[`firmware-source`](https://github.com/einsteine77/n2ugs-cps/tree/firmware-source)** этого репозитория (лицензия GPL-3.0-or-later). Эта ветка содержит полную историю и указывает всех авторов. Для сборки выполните:
 
 ```sh
 make BOARD=dm32 CONFIG_M17=y CONFIG_MDC1200=y
 ```
 
-You need the C-SKY toolchain; the branch's README covers setup. `tools/set_firmware.py` points this site at a new
-build.
+Вам понадобится тулчейн C-SKY; README в этой ветке описывает настройку. Скрипт `tools/set_firmware.py` указывает этому сайту на новую сборку.
 
-## Help and discussion
+## Помощь и обсуждение
 
-Questions, flashing help, codeplug tips and feature ideas: join the
-[N2UGS Discord server](https://discord.gg/dTmbPCrXvA). Bugs can also go to
-[GitHub issues](https://github.com/einsteine77/n2ugs-cps/issues), with the report the flasher offers.
+Вопросы, помощь с прошивкой, советы по кодплагу и идеи новых функций: присоединяйтесь к [серверу N2UGS в Discord](https://discord.gg/dTmbPCrXvA). Об ошибках также можно сообщать в [GitHub issues](https://github.com/einsteine77/n2ugs-cps/issues), используя отчет, который предлагает прошивальщик.
 
-## A word of caution
+## Предостережение
 
-This is experimental, community-made firmware. Keep the backup the flasher makes. Transmit only on frequencies
-and in modes you are licensed for, and only with equipment approved for them. CB, 6 m and channels marked receive
-only stay receive-only for a reason.
+Это экспериментальная прошивка, созданная сообществом. Обязательно сохраняйте резервную копию, которую создает прошивальщик. Передавайте сигналы только на тех частотах и в тех режимах, на которые у вас есть лицензия, и только с одобренным для этого оборудованием. Диапазоны CB, 6 м и каналы, помеченные как "только прием" (receive only), остаются таковыми не просто так.
 
-## Credits
+## Благодарности
 
-Built on the work of:
+Основано на разработках:
 
-- [RadioFoundry](https://github.com/radiofoundry/radiofoundry): the original web flasher and codeplug editor (MIT)
-- [Open25-DM32](https://github.com/tylerwatt12/Open25-DM32): the firmware base (GPL-3.0)
-- [DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25) by lyra XE1POC: P25, NXDN and the site this
-  one grew from
-- [RadioWorks](https://github.com/w2wfp/radioworks) by W2WFP: scan lists, personalities, display styles, audio
-  and the RadioReference importer (MIT)
+- [RadioFoundry](https://github.com/radiofoundry/radiofoundry): оригинальный веб-прошивальщик и редактор кодплага (MIT)
+- [Open25-DM32](https://github.com/tylerwatt12/Open25-DM32): база прошивки (GPL-3.0)
+- [DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25) от lyra XE1POC: P25, NXDN и сайт, из которого вырос этот проект
+- [RadioWorks](https://github.com/w2wfp/radioworks) от W2WFP: списки сканирования, профили, стили отображения, аудио и импортер RadioReference (MIT)
 
-The N2UGS additions are Connect Plus, MDC-1200, the APRS Map, the start screen, the SITE marker and this CPS's design. Fonts:
-Geist and Barlow Condensed (SIL OFL 1.1).
+Дополнения N2UGS включают Connect Plus, MDC-1200, карту APRS, стартовый экран, индикатор SITE и дизайн этого CPS. Шрифты: Geist и Barlow Condensed (SIL OFL 1.1).
 
-## License
+## Лицензия
 
-The site (this branch) is under the [MIT License](LICENSE). The firmware is GPL-3.0-or-later; see
-[`NOTICE`](NOTICE) and [`firmware/LICENSES/`](firmware/LICENSES/).
+Сайт (эта ветка) распространяется под лицензией [MIT License](LICENSE). Прошивка распространяется под лицензией GPL-3.0-or-later; см. [`NOTICE`](NOTICE) и [`firmware/LICENSES/`](firmware/LICENSES/).
 
-73 de N2UGS · Buffalo, NY
+73 de N2UGS · Буффало, штат Нью-Йорк
+
+## Поддержать автора форка:
+Только российские пользователи: https://pay.cloudtips.ru/p/2374eb07
