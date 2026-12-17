@@ -232,6 +232,11 @@ int32_t ui_svc_setting_get(uint8_t id)
 	case UI_SET_REPLY_S:
 		radio_get_settings(&rs);
 		return ui_svc_reply_shown(&rs);
+#if CONFIG_P25_TRUNK
+	case UI_SET_P25_HANG:
+		radio_get_settings(&rs);
+		return rs.p25_hang_ms;
+#endif
 #if CONFIG_SFR
 	case UI_SET_SFR_RX:
 		radio_get_settings(&rs);
